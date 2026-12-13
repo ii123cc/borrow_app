@@ -110,6 +110,114 @@
       cursor: not-allowed;
     }
 
+    /* สไตล์สำหรับฟอร์มเพิ่มรายการยืมใหม่ */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .input-control.input-error {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .field-error {
+      min-height: 20px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #dc2626;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .submit-btn {
+      margin-top: 26px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-feedback {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .form-feedback.visible.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
     .error-panel {
       display: none;
       background: var(--error-bg);
@@ -271,6 +379,16 @@
         padding: 12px;
       }
 
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .submit-btn {
+        margin-top: 4px;
+        width: 100%;
+      }
+
       table.borrow-table {
         font-size: 0.8rem;
       }
@@ -317,6 +435,45 @@
       </div>
     </header>
 
+    <!-- ฟอร์มเพิ่มรายการยืมใหม่ -->
+    <section class="form-card" aria-label="ฟอร์มเพิ่มรายการยืมใหม่">
+      <h2>เพิ่มรายการยืมใหม่</h2>
+      <form id="borrowForm" novalidate onsubmit="handleBorrowSubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="itemInput">ของที่ยืม (item)</label>
+            <input
+              type="text"
+              id="itemInput"
+              name="item"
+              class="input-control"
+              placeholder="เช่น โน้ตบุ๊ก, สาย HDMI, โปรเจกเตอร์"
+              autocomplete="off"
+              oninput="clearFieldError('itemInput', 'itemError')"
+            />
+            <span class="field-error" id="itemError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="borrowerInput">ผู้ยืม (borrower)</label>
+            <input
+              type="text"
+              id="borrowerInput"
+              name="borrower"
+              class="input-control"
+              placeholder="เช่น สมชาย ใจดี"
+              autocomplete="off"
+              oninput="clearFieldError('borrowerInput', 'borrowerError')"
+            />
+            <span class="field-error" id="borrowerError" role="alert"></span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">บันทึก</button>
+        </div>
+        <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
     <div class="error-panel" id="errorPanel" role="alert" aria-live="assertive">
       <div class="error-header">
         <span id="errorTitle">เกิดข้อผิดพลาดในการดึงข้อมูล</span>
@@ -358,6 +515,15 @@
     const lastUpdated = document.getElementById("lastUpdated");
     const refreshBtn = document.getElementById("refreshBtn");
 
+    // ตัวแปรอ้างอิงองค์ประกอบของฟอร์ม
+    const borrowForm = document.getElementById("borrowForm");
+    const itemInput = document.getElementById("itemInput");
+    const borrowerInput = document.getElementById("borrowerInput");
+    const itemError = document.getElementById("itemError");
+    const borrowerError = document.getElementById("borrowerError");
+    const submitBtn = document.getElementById("submitBtn");
+    const formFeedback = document.getElementById("formFeedback");
+
     function showError(title, detail) {
       errorTitle.textContent = title || "เกิดข้อผิดพลาด";
       errorDetail.textContent = detail || "";
@@ -368,6 +534,113 @@
       errorPanel.classList.remove("visible");
       errorTitle.textContent = "";
       errorDetail.textContent = "";
+    }
+
+    function clearFieldError(inputId, errorId) {
+      const inputEl = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      if (inputEl) inputEl.classList.remove("input-error");
+      if (errorEl) {
+        errorEl.textContent = "";
+        errorEl.classList.remove("visible");
+      }
+    }
+
+    function setFieldError(inputEl, errorEl, message) {
+      inputEl.classList.add("input-error");
+      errorEl.textContent = message;
+      errorEl.classList.add("visible");
+    }
+
+    function validateBorrowForm() {
+      const itemVal = itemInput.value.trim();
+      const borrowerVal = borrowerInput.value.trim();
+      let isValid = true;
+
+      clearFieldError("itemInput", "itemError");
+      clearFieldError("borrowerInput", "borrowerError");
+
+      if (!itemVal) {
+        setFieldError(itemInput, itemError, "กรุณากรอกชื่อของที่ยืม");
+        isValid = false;
+      }
+
+      if (!borrowerVal) {
+        setFieldError(borrowerInput, borrowerError, "กรุณากรอกชื่อผู้ยืม");
+        isValid = false;
+      }
+
+      if (!isValid) {
+        if (!itemVal) itemInput.focus();
+        else if (!borrowerVal) borrowerInput.focus();
+      }
+
+      return isValid;
+    }
+
+    async function handleBorrowSubmit(event) {
+      event.preventDefault();
+      hideError();
+      formFeedback.className = "form-feedback";
+      formFeedback.textContent = "";
+
+      if (!validateBorrowForm()) {
+        return;
+      }
+
+      const payload = {
+        item: itemInput.value.trim(),
+        borrower: borrowerInput.value.trim(),
+        status: "ยืมอยู่"
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังบันทึก...";
+
+      const endpoint = new URL(TABLE_NAME, SUPABASE_REST_URL);
+
+      try {
+        const response = await fetch(endpoint.toString(), {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await response.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          data = rawText;
+        }
+
+        if (!response.ok) {
+          const message = typeof data === "object" && data !== null
+            ? JSON.stringify(data, null, 2)
+            : String(data || response.statusText);
+          throw new Error(`HTTP ${response.status} ${response.statusText}\n${message}`);
+        }
+
+        borrowForm.reset();
+        formFeedback.textContent = "บันทึกรายการยืมใหม่เรียบร้อยแล้ว (สถานะ: ยืมอยู่)";
+        formFeedback.className = "form-feedback visible success";
+
+        await loadBorrowData();
+      } catch (err) {
+        showError(
+          "บันทึกข้อมูลลงตาราง borrow ไม่สำเร็จ",
+          err && err.stack ? err.stack : String(err)
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "บันทึก";
+      }
     }
 
     function formatDateTime(value) {
@@ -390,7 +663,7 @@
       if (["returned", "completed", "done", "คืนแล้ว", "เสร็จสิ้น"].includes(normalized)) {
         return "status-badge status-returned";
       }
-      if (["borrowed", "pending", "active", "กำลังยืม", "รอดำเนินการ"].includes(normalized)) {
+      if (["borrowed", "pending", "active", "กำลังยืม", "รอดำเนินการ", "ยืมอยู่"].includes(normalized)) {
         return "status-badge status-borrowed";
       }
       return "status-badge";
