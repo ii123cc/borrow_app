@@ -110,8 +110,45 @@
       cursor: not-allowed;
     }
 
-    /* สไตล์สำหรับฟอร์มเพิ่มรายการยืมใหม่ / แก้ไขรายการ */
-    .form-card {
+    /* แถบแท็บเมนู */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* สไตล์สำหรับฟอร์มเพิ่มรายการยืมใหม่ / แก้ไขรายการ และกล่องค้นหา */
+    .form-card,
+    .search-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -120,7 +157,8 @@
       margin-bottom: 16px;
     }
 
-    .form-card h2 {
+    .form-card h2,
+    .search-card h2 {
       margin: 0 0 12px;
       font-size: 1rem;
       font-weight: 700;
@@ -131,6 +169,13 @@
       grid-template-columns: 1fr 1fr auto;
       gap: 12px;
       align-items: start;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
     }
 
     .form-group {
@@ -185,6 +230,58 @@
       align-items: center;
       gap: 8px;
       margin-top: 26px;
+    }
+
+    .search-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .search-meta {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .clear-search-btn {
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .clear-search-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .query-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--neutral-text);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    mark.search-highlight {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
     }
 
     .submit-btn {
@@ -464,7 +561,8 @@
         padding: 12px;
       }
 
-      .form-grid {
+      .form-grid,
+      .search-grid {
         grid-template-columns: 1fr;
         gap: 8px;
       }
@@ -527,14 +625,38 @@
       </div>
       <div class="actions">
         <span class="count-badge" id="itemCount">0 รายการ</span>
-        <button type="button" class="refresh-btn" id="refreshBtn" onclick="loadBorrowData()">
+        <button type="button" class="refresh-btn" id="refreshBtn" onclick="handleRefreshClick()">
           รีเฟรช
         </button>
       </div>
     </header>
 
-    <!-- ฟอร์มเพิ่มรายการยืมใหม่ / แก้ไขรายการ -->
-    <section class="form-card" aria-label="ฟอร์มเพิ่มรายการยืมใหม่">
+    <!-- แถบแท็บเมนูหลัก -->
+    <nav class="tabs-bar" role="tablist" aria-label="เมนูหลัก">
+      <button
+        type="button"
+        role="tab"
+        id="tabManageBtn"
+        class="tab-btn active"
+        aria-selected="true"
+        onclick="switchTab('manage')"
+      >
+        รายการและบันทึก
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tabSearchBtn"
+        class="tab-btn"
+        aria-selected="false"
+        onclick="switchTab('search')"
+      >
+        ค้นหารายการ
+      </button>
+    </nav>
+
+    <!-- แท็บที่ 1: ฟอร์มเพิ่มรายการยืมใหม่ / แก้ไขรายการ -->
+    <section id="manageSection" class="form-card" aria-label="ฟอร์มเพิ่มรายการยืมใหม่">
       <h2 id="formHeading">เพิ่มรายการยืมใหม่</h2>
       <form id="borrowForm" novalidate onsubmit="handleBorrowSubmit(event)">
         <div class="form-grid">
@@ -573,6 +695,76 @@
         </div>
         <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
       </form>
+    </section>
+
+    <!-- แท็บที่ 2: ค้นหารายการที่ฐานข้อมูล -->
+    <section id="searchSection" class="search-card" aria-label="ค้นหารายการยืม" hidden>
+      <h2>ค้นหารายการจากฐานข้อมูล (ilike &amp; created_at)</h2>
+      <div class="search-grid">
+        <div class="form-group">
+          <label for="searchKeywordInput">คำค้นหา (item / borrower)</label>
+          <input
+            type="text"
+            id="searchKeywordInput"
+            class="input-control"
+            placeholder="พิมพ์ชื่อของหรือผู้ยืม..."
+            autocomplete="off"
+            oninput="scheduleSearch()"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="searchBorrowerInput">ผู้ยืม (borrower)</label>
+          <input
+            type="text"
+            id="searchBorrowerInput"
+            class="input-control"
+            placeholder="กรองเฉพาะชื่อผู้ยืม..."
+            autocomplete="off"
+            oninput="scheduleSearch()"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="searchStatusSelect">สถานะ (status)</label>
+          <select
+            id="searchStatusSelect"
+            class="input-control"
+            onchange="scheduleSearch()"
+          >
+            <option value="">ทั้งหมด</option>
+            <option value="ยืมอยู่">ยืมอยู่</option>
+            <option value="คืนแล้ว">คืนแล้ว</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="searchDateFromInput">วันที่ยืมตั้งแต่ (created_at)</label>
+          <input
+            type="date"
+            id="searchDateFromInput"
+            class="input-control"
+            onchange="scheduleSearch()"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="searchDateToInput">ถึงวันที่ (created_at)</label>
+          <input
+            type="date"
+            id="searchDateToInput"
+            class="input-control"
+            onchange="scheduleSearch()"
+          />
+        </div>
+      </div>
+
+      <div class="search-actions-row">
+        <span class="search-meta" id="searchResultSummary">พร้อมค้นหา</span>
+        <button type="button" class="clear-search-btn" onclick="clearSearchFilters()">ล้างตัวกรอง</button>
+      </div>
+
+      <div class="query-preview" id="searchQueryPreview">คำสั่งที่ส่งไป: (รอการค้นหา)</div>
     </section>
 
     <div class="error-panel" id="errorPanel" role="alert" aria-live="assertive">
@@ -617,6 +809,19 @@
     const lastUpdated = document.getElementById("lastUpdated");
     const refreshBtn = document.getElementById("refreshBtn");
 
+    // ตัวแปรอ้างอิงแท็บและฟอร์มค้นหา
+    const tabManageBtn = document.getElementById("tabManageBtn");
+    const tabSearchBtn = document.getElementById("tabSearchBtn");
+    const manageSection = document.getElementById("manageSection");
+    const searchSection = document.getElementById("searchSection");
+    const searchKeywordInput = document.getElementById("searchKeywordInput");
+    const searchBorrowerInput = document.getElementById("searchBorrowerInput");
+    const searchStatusSelect = document.getElementById("searchStatusSelect");
+    const searchDateFromInput = document.getElementById("searchDateFromInput");
+    const searchDateToInput = document.getElementById("searchDateToInput");
+    const searchResultSummary = document.getElementById("searchResultSummary");
+    const searchQueryPreview = document.getElementById("searchQueryPreview");
+
     // ตัวแปรอ้างอิงองค์ประกอบของฟอร์มและสถานะการแก้ไข
     const borrowForm = document.getElementById("borrowForm");
     const formHeading = document.getElementById("formHeading");
@@ -629,6 +834,8 @@
     const formFeedback = document.getElementById("formFeedback");
 
     let editingRowId = null;
+    let activeTab = "manage";
+    let searchDebounceTimer = null;
 
     function showError(title, detail) {
       errorTitle.textContent = title || "เกิดข้อผิดพลาด";
@@ -658,7 +865,202 @@
       errorEl.classList.add("visible");
     }
 
+    function switchTab(tabName) {
+      activeTab = tabName === "search" ? "search" : "manage";
+      const isSearch = activeTab === "search";
+
+      tabManageBtn.classList.toggle("active", !isSearch);
+      tabManageBtn.setAttribute("aria-selected", String(!isSearch));
+      tabSearchBtn.classList.toggle("active", isSearch);
+      tabSearchBtn.setAttribute("aria-selected", String(isSearch));
+
+      manageSection.hidden = isSearch;
+      searchSection.hidden = !isSearch;
+
+      if (isSearch) {
+        runDatabaseSearch();
+      } else {
+        loadBorrowData();
+      }
+    }
+
+    function handleRefreshClick() {
+      if (activeTab === "search") {
+        runDatabaseSearch();
+      } else {
+        loadBorrowData();
+      }
+    }
+
+    function scheduleSearch() {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+      }
+      searchDebounceTimer = setTimeout(() => {
+        runDatabaseSearch();
+      }, 300);
+    }
+
+    function clearSearchFilters() {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+      searchKeywordInput.value = "";
+      searchBorrowerInput.value = "";
+      searchStatusSelect.value = "";
+      searchDateFromInput.value = "";
+      searchDateToInput.value = "";
+      runDatabaseSearch();
+    }
+
+    function escapePostgrestValue(val) {
+      return String(val).replace(/[,()]/g, " ");
+    }
+
+    function buildSearchEndpoint() {
+      const endpoint = new URL(TABLE_NAME, SUPABASE_REST_URL);
+      endpoint.searchParams.set("select", "id,item,borrower,status,created_at");
+      endpoint.searchParams.set("order", "created_at.desc");
+
+      const keyword = searchKeywordInput.value.trim();
+      const borrower = searchBorrowerInput.value.trim();
+      const status = searchStatusSelect.value.trim();
+      const dateFrom = searchDateFromInput.value.trim();
+      const dateTo = searchDateToInput.value.trim();
+
+      if (keyword) {
+        const safeKw = escapePostgrestValue(keyword);
+        endpoint.searchParams.set("or", `(item.ilike.*${safeKw}*,borrower.ilike.*${safeKw}*)`);
+      }
+
+      if (borrower) {
+        const safeBorrower = escapePostgrestValue(borrower);
+        endpoint.searchParams.set("borrower", `ilike.*${safeBorrower}*`);
+      }
+
+      if (status) {
+        endpoint.searchParams.set("status", `eq.${status}`);
+      }
+
+      if (dateFrom) {
+        const startIso = new Date(`${dateFrom}T00:00:00`).toISOString();
+        endpoint.searchParams.append("created_at", `gte.${startIso}`);
+      }
+
+      if (dateTo) {
+        const endIso = new Date(`${dateTo}T23:59:59.999`).toISOString();
+        endpoint.searchParams.append("created_at", `lte.${endIso}`);
+      }
+
+      return endpoint;
+    }
+
+    function renderSearchQueryPreview(endpoint) {
+      const decodedUrl = decodeURIComponent(endpoint.toString());
+      const paramsList = Array.from(endpoint.searchParams.entries())
+        .map(([k, v]) => `  ${k} = ${v}`)
+        .join("\n");
+
+      searchQueryPreview.textContent =
+        `GET ${decodedUrl}\n` +
+        `พารามิเตอร์ที่ส่งไป:\n${paramsList}`;
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function appendHighlightedText(container, text, terms) {
+      const str = String(text ?? "-");
+      const validTerms = (terms || []).map((t) => String(t || "").trim()).filter(Boolean);
+
+      if (validTerms.length === 0 || str === "-") {
+        container.textContent = str;
+        return;
+      }
+
+      const pattern = new RegExp(`(${validTerms.map(escapeRegExp).join("|")})`, "gi");
+      const parts = str.split(pattern);
+
+      parts.forEach((part) => {
+        if (!part) return;
+        const isMatch = validTerms.some((term) => term.toLowerCase() === part.toLowerCase());
+        if (isMatch) {
+          const mark = document.createElement("mark");
+          mark.className = "search-highlight";
+          mark.textContent = part;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    async function runDatabaseSearch() {
+      hideError();
+      refreshBtn.disabled = true;
+      tableBody.innerHTML = `<tr class="loading-row"><td colspan="6">กำลังค้นหาข้อมูลในฐานข้อมูล...</td></tr>`;
+
+      const endpoint = buildSearchEndpoint();
+      renderSearchQueryPreview(endpoint);
+
+      const highlightTerms = [
+        searchKeywordInput.value.trim(),
+        searchBorrowerInput.value.trim()
+      ].filter(Boolean);
+
+      try {
+        const response = await fetch(endpoint.toString(), {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Accept": "application/json"
+          }
+        });
+
+        const rawText = await response.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          data = rawText;
+        }
+
+        if (!response.ok) {
+          const message = typeof data === "object" && data !== null
+            ? JSON.stringify(data, null, 2)
+            : String(data || response.statusText);
+          throw new Error(`HTTP ${response.status} ${response.statusText}\n${message}`);
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        renderRows(rows, {
+          highlightTerms,
+          emptyMessage: "ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา"
+        });
+        searchResultSummary.textContent =
+          rows.length > 0
+            ? `พบทั้งหมด ${rows.length} รายการ`
+            : "ไม่พบข้อมูลที่ตรงกับเงื่อนไข";
+        lastUpdated.textContent = `ค้นหาล่าสุด: ${new Date().toLocaleTimeString("th-TH")}`;
+      } catch (err) {
+        tableBody.innerHTML = `<tr><td colspan="6" class="empty-state">ไม่สามารถค้นหาข้อมูลได้</td></tr>`;
+        searchResultSummary.textContent = "เกิดข้อผิดพลาดในการค้นหา";
+        showError(
+          "ค้นหาข้อมูลจากตาราง borrow ไม่สำเร็จ",
+          err && err.stack ? err.stack : String(err)
+        );
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
     function startEditRow(row) {
+      if (activeTab !== "manage") {
+        switchTab("manage");
+      }
       hideError();
       clearFieldError("itemInput", "itemError");
       clearFieldError("borrowerInput", "borrowerError");
@@ -789,6 +1191,14 @@
       }
     }
 
+    async function refreshCurrentView() {
+      if (activeTab === "search") {
+        await runDatabaseSearch();
+      } else {
+        await loadBorrowData();
+      }
+    }
+
     async function markAsReturned(row, buttonEl) {
       hideError();
       formFeedback.className = "form-feedback";
@@ -833,7 +1243,7 @@
         formFeedback.textContent = `เปลี่ยนสถานะ "${row.item ?? "-"}" เป็น "คืนแล้ว" เรียบร้อยแล้ว`;
         formFeedback.className = "form-feedback visible success";
 
-        await loadBorrowData();
+        await refreshCurrentView();
       } catch (err) {
         if (buttonEl) {
           buttonEl.disabled = false;
@@ -899,7 +1309,7 @@
         formFeedback.textContent = `ลบรายการ "${row.item ?? "-"}" เรียบร้อยแล้ว`;
         formFeedback.className = "form-feedback visible success";
 
-        await loadBorrowData();
+        await refreshCurrentView();
       } catch (err) {
         if (buttonEl) {
           buttonEl.disabled = false;
@@ -938,7 +1348,8 @@
       return "status-badge";
     }
 
-    function renderRows(rows) {
+    function renderRows(rows, options = {}) {
+      const { highlightTerms = [], emptyMessage = "ไม่พบข้อมูลในตาราง borrow" } = options;
       tableBody.innerHTML = "";
       itemCount.textContent = `${rows.length} รายการ`;
 
@@ -947,7 +1358,7 @@
         const td = document.createElement("td");
         td.colSpan = 6;
         td.className = "empty-state";
-        td.textContent = "ไม่พบข้อมูลในตาราง borrow";
+        td.textContent = emptyMessage;
         tr.appendChild(td);
         tableBody.appendChild(tr);
         return;
@@ -962,11 +1373,11 @@
 
         const tdItem = document.createElement("td");
         tdItem.className = "col-item";
-        tdItem.textContent = row.item ?? "-";
+        appendHighlightedText(tdItem, row.item ?? "-", highlightTerms);
 
         const tdBorrower = document.createElement("td");
         tdBorrower.className = "col-borrower";
-        tdBorrower.textContent = row.borrower ?? "-";
+        appendHighlightedText(tdBorrower, row.borrower ?? "-", highlightTerms);
 
         const tdStatus = document.createElement("td");
         tdStatus.className = "col-status";
