@@ -3,32 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>รายการยืมของ (Borrow List)</title>
+  <title>ยืมอุปกรณ์กีฬา (Borrow List)</title>
   <style>
     :root {
-      --bg: #eef4ff;
-      --bg-grad: linear-gradient(180deg, #e8f1ff 0%, #f5f8fc 55%, #eef2f7 100%);
+      /* ธีมสีเขียวสนาม */
+      --bg: #ecfdf5;
+      --bg-grad: linear-gradient(180deg, #dcfce7 0%, #ecfdf5 55%, #f0fdf4 100%);
+      --field-dark: #14532d;
+      --field-dark-2: #166534;
       --surface: #ffffff;
-      --surface-subtle: #f1f6ff;
-      --text: #0f172a;
-      --muted: #5b6b84;
-      --border: #dbe5f3;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --accent: #4f46e5;
+      --surface-subtle: #f0fdf4;
+      --text: #0f2417;
+      --muted: #3f624c;
+      --border: #bbf7d0;
+
+      /* ปุ่มหลักสีเขียว */
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --primary-soft: #dcfce7;
+      --primary-text: #14532d;
+
+      /* ปุ่มรองสีส้ม */
+      --secondary: #ea580c;
+      --secondary-hover: #c2410c;
+      --secondary-soft: #ffedd5;
+      --secondary-border: #fdba74;
+      --secondary-text: #9a3412;
+
+      /* สถานะและการแจ้งเตือน */
       --error-bg: #fef2f2;
       --error-border: #fecaca;
       --error-text: #b91c1c;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --success-text: #047857;
-      --warn-bg: #fffbeb;
-      --warn-border: #fde68a;
-      --warn-text: #b45309;
-      --neutral-bg: #f1f5f9;
-      --neutral-text: #334155;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #14532d;
+      --warn-bg: #fef9c3;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
+      --neutral-bg: #f0fdf4;
+      --neutral-text: #1e3a29;
+
       --radius: 14px;
-      --shadow: 0 8px 24px rgba(37, 99, 235, 0.07);
+      --shadow: 0 8px 24px rgba(20, 83, 45, 0.08);
     }
 
     * {
@@ -58,6 +74,7 @@
       min-width: 0;
     }
 
+    /* หัวเว็บเขียวเข้ม */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -66,10 +83,34 @@
       gap: 12px;
       margin-bottom: 16px;
       padding: 14px 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--field-dark) 0%, var(--field-dark-2) 100%);
+      color: #ffffff;
+      border: 1px solid var(--field-dark);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      max-height: 64px;
+      height: auto;
+      width: auto;
+      max-width: 120px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      min-width: 0;
     }
 
     .title-group h1 {
@@ -77,16 +118,13 @@
       font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.01em;
-      background: linear-gradient(90deg, #1d4ed8, #4f46e5);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #ffffff;
     }
 
     .title-group p {
       margin: 3px 0 0;
       font-size: 0.875rem;
-      color: var(--muted);
+      color: #dcfce7;
     }
 
     .actions {
@@ -97,24 +135,25 @@
     }
 
     .count-badge {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      border: 1px solid #86efac;
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      color: #1d4ed8;
+      color: var(--primary-text);
       white-space: nowrap;
     }
 
+    /* ปุ่มรองสีส้ม (รีเฟรช) */
     button.refresh-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-hover));
       color: #ffffff;
-      border: none;
+      border: 1px solid #9a3412;
       border-radius: 9px;
       padding: 9px 15px;
       min-height: 40px;
@@ -122,7 +161,7 @@
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
       transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
     }
 
@@ -171,9 +210,9 @@
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
     }
 
     /* สไตล์สำหรับฟอร์มเพิ่มรายการยืมใหม่ / แก้ไขรายการ และกล่องค้นหา */
@@ -190,7 +229,7 @@
     }
 
     .search-card {
-      border-top-color: var(--accent);
+      border-top-color: var(--secondary);
     }
 
     .form-card h2,
@@ -198,7 +237,7 @@
       margin: 0 0 12px;
       font-size: 1.02rem;
       font-weight: 700;
-      color: #1e293b;
+      color: var(--field-dark);
     }
 
     .form-grid {
@@ -225,7 +264,7 @@
       font-size: 0.85rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #334155;
+      color: var(--text);
     }
 
     .input-control {
@@ -237,7 +276,7 @@
       font-size: 0.9rem;
       font-family: inherit;
       color: var(--text);
-      background: #fafcff;
+      background: #f9fffb;
       border: 1px solid var(--border);
       border-radius: 9px;
       outline: none;
@@ -247,7 +286,7 @@
     .input-control:focus {
       background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
     }
 
     .input-control.input-error {
@@ -286,13 +325,14 @@
     .search-meta {
       font-size: 0.875rem;
       font-weight: 700;
-      color: #1d4ed8;
+      color: var(--primary-text);
     }
 
+    /* ปุ่มรองสีส้ม (ล้างตัวกรอง) */
     .clear-search-btn {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
+      background: var(--secondary-soft);
+      color: var(--secondary-text);
+      border: 1px solid var(--secondary-border);
       border-radius: 8px;
       padding: 8px 14px;
       min-height: 40px;
@@ -304,18 +344,18 @@
     }
 
     .clear-search-btn:hover {
-      background: #e2e8f0;
+      background: #fed7aa;
     }
 
     .query-preview {
       margin-top: 12px;
       padding: 10px 12px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: var(--field-dark);
+      border: 1px solid var(--field-dark-2);
       border-radius: 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
-      color: #93c5fd;
+      color: #dcfce7;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       word-break: break-word;
@@ -329,10 +369,11 @@
       font-weight: 700;
     }
 
+    /* ปุ่มหลักสีเขียว (บันทึก / อัปเดต) */
     .submit-btn {
-      background: linear-gradient(135deg, #16a34a, #059669);
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
       color: #ffffff;
-      border: none;
+      border: 1px solid var(--primary-hover);
       border-radius: 9px;
       padding: 9px 18px;
       min-height: 42px;
@@ -341,7 +382,7 @@
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
       transition: filter 0.15s ease, opacity 0.15s ease;
     }
 
@@ -354,10 +395,11 @@
       cursor: not-allowed;
     }
 
+    /* ปุ่มรองสีส้ม (ยกเลิก) */
     .cancel-btn {
-      background: var(--neutral-bg);
-      color: var(--neutral-text);
-      border: 1px solid var(--border);
+      background: var(--secondary-soft);
+      color: var(--secondary-text);
+      border: 1px solid var(--secondary-border);
       border-radius: 9px;
       padding: 9px 14px;
       min-height: 42px;
@@ -376,7 +418,7 @@
     }
 
     .cancel-btn:hover:not(:disabled) {
-      background: #e2e8f0;
+      background: #fed7aa;
     }
 
     .form-feedback {
@@ -461,8 +503,8 @@
     }
 
     table.borrow-table thead th {
-      background: linear-gradient(180deg, #eff6ff 0%, #e6f0ff 100%);
-      color: #1e3a8a;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      color: var(--field-dark);
       font-weight: 700;
       font-size: 0.78rem;
       text-transform: uppercase;
@@ -475,7 +517,7 @@
 
     table.borrow-table tbody td {
       padding: 12px 10px;
-      border-bottom: 1px solid #edf2fa;
+      border-bottom: 1px solid #e2f5e9;
       vertical-align: middle;
       overflow-wrap: anywhere;
       word-break: break-word;
@@ -486,11 +528,11 @@
     }
 
     table.borrow-table tbody tr:nth-child(even) {
-      background: #fafcff;
+      background: #f9fffb;
     }
 
     table.borrow-table tbody tr:hover {
-      background: #eff6ff;
+      background: #ecfdf5;
     }
 
     .col-id {
@@ -503,12 +545,12 @@
     .col-item {
       width: 22%;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text);
     }
 
     .col-borrower {
       width: 18%;
-      color: #334155;
+      color: var(--neutral-text);
     }
 
     .col-status {
@@ -558,24 +600,26 @@
       transform: none;
     }
 
+    /* ปุ่มรองสีส้ม (แก้ไข) */
     .btn-edit {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #93c5fd;
+      background: var(--secondary-soft);
+      color: var(--secondary-text);
+      border-color: var(--secondary-border);
     }
 
     .btn-edit:hover:not(:disabled) {
-      background: #dbeafe;
+      background: #fed7aa;
     }
 
+    /* ปุ่มหลักสีเขียว (คืนแล้ว) */
     .btn-return {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: var(--success-border);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary-hover);
     }
 
     .btn-return:hover:not(:disabled) {
-      background: #d1fae5;
+      background: var(--primary-hover);
     }
 
     .btn-delete {
@@ -599,7 +643,7 @@
       overflow-wrap: anywhere;
       background: var(--neutral-bg);
       color: var(--neutral-text);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
     }
 
     .status-returned,
@@ -668,6 +712,10 @@
         padding: 12px 14px;
       }
 
+      .brand-logo {
+        max-height: 52px;
+      }
+
       .title-group h1 {
         font-size: 1.2rem;
       }
@@ -732,7 +780,7 @@
 
       table.borrow-table tbody tr.loading-row,
       table.borrow-table tbody tr:has(.empty-state) {
-        border-left-color: #94a3b8;
+        border-left-color: var(--primary);
         padding: 8px;
       }
 
@@ -743,7 +791,7 @@
         gap: 12px;
         width: 100%;
         padding: 6px 0;
-        border-bottom: 1px dashed #e2e8f0;
+        border-bottom: 1px dashed #bbf7d0;
         text-align: right;
         font-size: 0.88rem;
       }
@@ -766,7 +814,7 @@
       table.borrow-table tbody td.col-item {
         font-size: 1rem;
         font-weight: 800;
-        color: #0f172a;
+        color: var(--text);
       }
 
       table.borrow-table tbody td.col-actions {
@@ -774,7 +822,7 @@
         border-bottom: none;
         padding: 10px 0 2px;
         margin-top: 6px;
-        border-top: 1px solid #e2e8f0;
+        border-top: 1px solid #bbf7d0;
         text-align: left;
       }
 
@@ -812,9 +860,18 @@
 <body>
   <div class="container">
     <header>
-      <div class="title-group">
-        <h1>รายการยืมของ (borrow)</h1>
-        <p id="lastUpdated">กำลังโหลดข้อมูล...</p>
+      <div class="brand-group">
+        <img
+          id="brandLogo"
+          src="logo.png"
+          alt="โลโก้ยืมอุปกรณ์กีฬา"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <div class="title-group">
+          <h1>ยืมอุปกรณ์กีฬา</h1>
+          <p id="lastUpdated">กำลังโหลดข้อมูล...</p>
+        </div>
       </div>
       <div class="actions">
         <span class="count-badge" id="itemCount">0 รายการ</span>
@@ -860,7 +917,7 @@
               id="itemInput"
               name="item"
               class="input-control"
-              placeholder="เช่น โน้ตบุ๊ก, สาย HDMI, โปรเจกเตอร์"
+              placeholder="เช่น ลูกฟุตบอล, แร็กเกตแบดมินตัน, กรวยซ้อม"
               autocomplete="off"
               oninput="clearFieldError('itemInput', 'itemError')"
             />
@@ -900,7 +957,7 @@
             type="text"
             id="searchKeywordInput"
             class="input-control"
-            placeholder="พิมพ์ชื่อของหรือผู้ยืม..."
+            placeholder="พิมพ์ชื่ออุปกรณ์หรือผู้ยืม..."
             autocomplete="off"
             oninput="scheduleSearch()"
           />
